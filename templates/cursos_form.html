@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Curso{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    {% if curso %}
+        <h2>Editar Curso</h2>
+    {% else %}
+        <h2>Nuevo Curso</h2>
+    {% endif %}
+
+    <form method="POST"
+          action="{% if curso %}/cursos/actualizar/{{ curso.id }}{% else %}/cursos/guardar{% endif %}">
+        <input type="text" name="nombre" class="form-control mb-2"
+               placeholder="Nombre del curso"
+               value="{{ curso.nombre if curso else '' }}" required>
+
+        <textarea name="descripcion" class="form-control mb-2"
+                  placeholder="Descripción">{{ curso.descripcion if curso else '' }}</textarea>
+
+        <button class="btn btn-success">Guardar</button>
+        <a href="/cursos" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

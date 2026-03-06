@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Nuevo Usuario{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    {% if usuario %} <h2>Editar usuario</h2>{% else %}<h2>Nuevo usuario</h2>{% endif %}
+    <form method="POST" action="{% if usuario %}/usuarios/actualizar/{{ usuario.id }}{% else %}/usuarios/guardar{% endif %}">
+        <input type="text" name="nombre" class="form-control mb-2" placeholder="Nombre" value="{{ usuario.nombre if usuario else '' }}" required>
+        <input type="email" name="email" class="form-control mb-2" placeholder="Email" value="{{ usuario.email if usuario else '' }}"  required>
+        <button class="btn btn-success">Guardar</button>
+        <a href="/usuarios" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}
