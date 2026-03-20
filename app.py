@@ -60,21 +60,36 @@ def login():
 
         conn = get_connection()
         cursor = conn.cursor(dictionary=True)
+
         cursor.execute(
             "SELECT * FROM usuarios_sistema WHERE correo = %s",
             (correo,)
         )
+
         usuario = cursor.fetchone()
         conn.close()
 
-        if usuario and bcrypt.check_password_hash(usuario["clave"], clave).decode("utf-8"):
-            session["usuario_id"] = usuario["id"]
-            session["rol"] = usuario["rol"]
-            session["nombre"] = usuario["nombres"]
-            return redirect(url_for("usuarios"))
-        
+        if usuario:
+            hash_db = usuario["clave"]
+
+            # ✅ Evitar errores por tipo o espacios
+            if isinstance(hash_db, bytes):
+                hash_db = hash_db.decode("utf-8")
+
+            hash_db = hash_db.strip()
+
+            try:
+                if bcrypt.check_password_hash(hash_db, clave):
+                    session["usuario_id"] = usuario["id"]
+                    session["rol"] = usuario.get("rol")
+                    session["nombre"] = usuario.get("nombres")
+
+                    return redirect(url_for("usuarios"))
+            except ValueError:
+                return "Error: hash inválido en la base de datos"
+
         return "Credenciales incorrectas"
-    
+
     return render_template("login.html")
 
 @app.route("/logout")
