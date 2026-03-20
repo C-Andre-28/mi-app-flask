@@ -52,7 +52,6 @@ def inicio():
     #return "Hola Mundo desde Flask"
     return render_template('index.html', nombre=nombre)
 
-@app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         correo = request.form["correo"]
@@ -69,24 +68,12 @@ def login():
         usuario = cursor.fetchone()
         conn.close()
 
-        if usuario:
-            hash_db = usuario["clave"]
+        if usuario and bcrypt.check_password_hash(usuario["clave"], clave):
+            session["usuario_id"] = usuario["id"]
+            session["rol"] = usuario["rol"]
+            session["nombre"] = usuario["nombres"]
 
-            # ✅ Evitar errores por tipo o espacios
-            if isinstance(hash_db, bytes):
-                hash_db = hash_db.decode("utf-8")
-
-            hash_db = hash_db.strip()
-
-            try:
-                if bcrypt.check_password_hash(hash_db, clave):
-                    session["usuario_id"] = usuario["id"]
-                    session["rol"] = usuario.get("rol")
-                    session["nombre"] = usuario.get("nombres")
-
-                    return redirect(url_for("usuarios"))
-            except ValueError:
-                return "Error: hash inválido en la base de datos"
+            return redirect(url_for("usuarios"))
 
         return "Credenciales incorrectas"
 
